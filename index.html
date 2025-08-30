@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Catatan Keuangan</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f4f6f9;
+    }
+    h2 {
+      text-align: center;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    input, button {
+      width: 100%;
+      padding: 10px;
+      margin: 5px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #45a049;
+    }
+    .result {
+      margin-top: 15px;
+      padding: 10px;
+      background: #f0f0f0;
+      border-radius: 8px;
+    }
+    .progress {
+      background: #ddd;
+      border-radius: 5px;
+      overflow: hidden;
+      height: 20px;
+      margin-top: 5px;
+    }
+    .progress-bar {
+      background: #4CAF50;
+      height: 100%;
+      text-align: center;
+      color: white;
+      font-size: 12px;
+      width: 0%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Catatan Keuangan</h2>
+
+    <h3>Tambah Pengeluaran</h3>
+    <input type="text" id="pengeluaranInput" placeholder="Contoh: 1.000.000">
+    <button onclick="tambahPengeluaran()">Tambah Pengeluaran</button>
+
+    <h3>Tambah Tabungan</h3>
+    <input type="text" id="tabunganInput" placeholder="Contoh: 500.000">
+    <button onclick="tambahTabungan()">Tambah Tabungan</button>
+
+    <h3>Atur Target</h3>
+    <input type="text" id="targetInput" placeholder="Contoh: 10.000.000">
+    <button onclick="aturTarget()">Set Target</button>
+
+    <div class="result">
+      <p><b>Total Pengeluaran:</b> Rp <span id="totalPengeluaran">0</span></p>
+      <p><b>Tabungan:</b> Rp <span id="totalTabungan">0</span></p>
+      <p><b>Target:</b> Rp <span id="target">0</span></p>
+      <div class="progress">
+        <div id="progressBar" class="progress-bar">0%</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let totalPengeluaran = 0;
+    let totalTabungan = 0;
+    let target = 0;
+
+    function formatRupiah(angka) {
+      return angka.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function bersihkanNominal(str) {
+      return parseInt(str.replace(/\./g, "")) || 0;
+    }
+
+    function tambahPengeluaran() {
+      let input = document.getElementById("pengeluaranInput").value;
+      let jumlah = bersihkanNominal(input);
+      if (jumlah > 0) {
+        totalPengeluaran += jumlah;
+        document.getElementById("totalPengeluaran").innerText = formatRupiah(totalPengeluaran);
+
+        // Kurangi tabungan otomatis
+        totalTabungan = Math.max(totalTabungan - jumlah, 0);
+        document.getElementById("totalTabungan").innerText = formatRupiah(totalTabungan);
+
+        updateProgress();
+        document.getElementById("pengeluaranInput").value = "";
+      }
+    }
+
+    function tambahTabungan() {
+      let input = document.getElementById("tabunganInput").value;
+      let jumlah = bersihkanNominal(input);
+      if (jumlah > 0) {
+        totalTabungan += jumlah;
+        document.getElementById("totalTabungan").innerText = formatRupiah(totalTabungan);
+        updateProgress();
+        document.getElementById("tabunganInput").value = "";
+      }
+    }
+
+    function aturTarget() {
+      let input = document.getElementById("targetInput").value;
+      let jumlah = bersihkanNominal(input);
+      if (jumlah > 0) {
+        target = jumlah;
+        document.getElementById("target").innerText = formatRupiah(target);
+        updateProgress();
+        document.getElementById("targetInput").value = "";
+      }
+    }
+
+    function updateProgress() {
+      let progressBar = document.getElementById("progressBar");
+      if (target > 0) {
+        let persen = Math.min((totalTabungan / target) * 100, 100);
+        progressBar.style.width = persen + "%";
+        progressBar.innerText = Math.floor(persen) + "%";
+      } else {
+        progressBar.style.width = "0%";
+        progressBar.innerText = "0%";
+      }
+    }
+  </script>
+</body>
+</html>
